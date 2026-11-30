@@ -1,0 +1,35 @@
+# Shared ChatOps. Projects call this from their own chatops.yml.
+#   /land    -> adds the pull request to the merge queue
+#   /deploy  -> starts the project's deploy workflow on main
+name: chatops
+on:
+  workflow_call:
+    secrets:
+      CHATOPS_TOKEN:
+        required: true
+jobs:
+  command:
+    if: >-
+      github.event.issue.pull_request &&
+      contains(fromJSON('["OWNER","MEMBER"]'), github.event.comment.author_association) &&
+      (startsWith(github.event.comment.body, '/land') || startsWith(github.event.comment.body, '/deploy'))
+    runs-on: ubuntu-latest
+    env:
+      # A personal token, not GITHUB_TOKEN: actions started by GITHUB_TOKEN
+      # don't trigger other workflows, so the queue's tests would never run.
+      GH_TOKEN: ${{ secrets.CHATOPS_TOKEN }}
+      PR: ${{ github.event.issue.number }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Acknowledge
+        run: gh api -X POST "repos/$REPO/issues/comments/${{ github.event.comment.id }}/reactions" -f content=rocket
+      - name: Land
+        if: startsWith(github.event.comment.body, '/land')
+        run: |
+          gh pr merge "$PR" --repo "$REPO" --squash
+          gh pr comment "$PR" --repo "$REPO" --body "Added to the merge queue."
+      - name: Deploy
+        if: startsWith(github.event.comment.body, '/deploy')
+        run: |
+          gh workflow run deploy.yml --repo "$REPO" --ref main
+          gh pr comment "$PR" --repo "$REPO" --body "Deploy of main started. Watch it in the Actions tab."

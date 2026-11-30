@@ -1,0 +1,28 @@
+# Shared staged deploy (the "sync brigade").
+# Projects test and build first, then call this with their own deploy commands.
+name: deploy-stages
+on:
+  workflow_call:
+    inputs:
+      staging-command:
+        description: Shell command that deploys to staging
+        type: string
+        required: true
+      production-command:
+        description: Shell command that deploys to production
+        type: string
+        required: true
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - run: ${{ inputs.staging-command }}
+  production:
+    needs: staging
+    runs-on: ubuntu-latest
+    environment: production   # set "Required reviewers" on this environment
+    steps:
+      - uses: actions/checkout@v4
+      - run: ${{ inputs.production-command }}
