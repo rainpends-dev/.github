@@ -1,0 +1,21 @@
+# Shared check: pull request titles must follow type(scope): summary.
+# The title becomes the squashed commit message on main.
+name: pr-title
+on:
+  workflow_call:
+jobs:
+  title:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          re='^(feat|fix|refactor|test|docs|ci|build|chore|perf|revert)(\([a-z0-9-]+\))?!?: [a-z].+'
+          if [[ "$TITLE" =~ $re ]]; then
+            echo "Title OK: $TITLE"
+          else
+            echo "::error::Title must look like 'feat(api): add GET /health' (see CONTRIBUTING.md). Got: $TITLE"
+            exit 1
+          fi

@@ -1,3 +1,5 @@
+Closes #
+
 ## What changed
 
 ## Why
@@ -6,3 +8,4 @@
 
 - [ ] Tests pass locally
 - [ ] Added or updated tests for this change
+- [ ] Title follows `type(scope): summary`
