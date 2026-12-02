@@ -86,10 +86,31 @@ Force-pushing your own branch is fine. Force-pushing `main` is blocked.
 
 For work that needs several dependent pull requests, use `gh stack` so each layer can be reviewed and landed in order.
 
+## Shortcuts
+
+| Command | Phabricator equivalent | What it does |
+| --- | --- | --- |
+| `astart <issue>` | | Branch off the latest `main`, linked to the issue |
+| `adiff` | `arc diff` | Push and open a pull request (a draft on public repositories) |
+| `aupdate` | `arc diff --update` | Amend the commit and update the pull request |
+| `apatch <pr>` | `arc patch` | Check out a pull request locally |
+| `alint` | `arc lint` | Run the project's linter (`clojure -M:lint` or `npm run lint`) |
+| `aready` | | Mark the draft ready (public repositories only) |
+| `aland` | `arc land` | Public: `/land` into the merge queue. Private: wait for checks, then squash-merge |
+| `ahelp` | | List these commands |
+
+## Private repositories
+
+On the Free plan, private repositories have no draft pull requests, merge queue or branch rules. The shortcuts handle the difference: `adiff` opens a normal pull request and `aland` waits for checks and merges directly. Because nothing blocks a direct push to `main`, keep to the pull request workflow yourself.
+
 ## Setting up the shortcuts
 
-The `astart`, `adiff`, `aupdate`, `aready` and `aland` commands live in `tools/arc.ps1` in this repository. Load them in every PowerShell window by adding this line to your profile (`notepad $PROFILE`):
+The shortcuts live in `tools/arc.ps1` in this repository. Load them in every PowerShell window by adding this line to your profile:
 
 ```
-. "$HOME\code\dot-github\tools\arc.ps1"
+New-Item -ItemType File -Path $PROFILE -Force
+Add-Content $PROFILE '. "$HOME\code\dot-github\tools\arc.ps1"'
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
+
+Then open a new window and run `ahelp`.
